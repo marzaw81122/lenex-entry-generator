@@ -57,7 +57,7 @@ Wymagany jest **Python 3.10+** (do pobrania z [python.org](https://www.python.or
 
 1. Pobierz repozytorium (przycisk **Code -> Download ZIP** lub przez Git):
    ```powershell
-   git clone https://github.com/TWOJ_LOGIN/lenex-entry-generator.git
+   git clone https://github.com/marzaw81122/lenex-entry-generator.git
    cd lenex-entry-generator
    ```
 
