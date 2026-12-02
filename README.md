@@ -1,8 +1,8 @@
 # LENEX Entry Generator
 
-> **Narzędzie automatyzujące generowanie plików zgłoszeniowych LENEX (`.lxf` / `.lef`) na zawody pływackie na podstawie pliku CSV z formularza oraz konfiguracji klubu w JSON.**
+> **Narzędzie automatyzujące generowanie plików zgłoszeniowych LENEX (`.lxf` / `.lef`) na zawody pływackie na podstawie pliku CSV z formularza oraz konfiguracji klubu w JSON — dostępne zarówno w prostych okienkach wyboru plików (`start.bat`), jak i z wiersza poleceń (`lenex_gen.py`).**
 >
-> *English summary: CLI tool to automate generating LENEX (`.lxf` / `.lef`) swimming meet entry files from CSV spreadsheets and JSON club presets, with built-in roster/entry validation and local-only `defusedxml` processing.*
+> *English summary: Tool for generating LENEX (`.lxf` / `.lef`) swimming meet entry files from CSV spreadsheets and JSON club presets via a simple file-picker launcher (`start.bat`) or CLI (`lenex_gen.py`), with roster/entry validation and local-only `defusedxml` processing.*
 
 ---
 
@@ -134,6 +134,19 @@ Skopiuj wybrany szablon **poza folder repozytorium** (np. jako `moj_klub.json`) 
 ---
 
 ## Krok 3: Uruchomienie generatora
+
+Możesz uruchomić generator na dwa sposoby — przez okna wyboru plików (`start.bat`) albo bezpośrednio z wiersza poleceń (`lenex_gen.py`).
+
+### Sposób 1: Okna wyboru plików (`start.bat`)
+
+Najwygodniejsza opcja, jeśli nie chcesz ręcznie wpisywać ścieżek do plików w terminalu:
+
+* Po wykonaniu jednorazowej instalacji uruchom dwuklikiem plik **`start.bat`**.
+* Kolejne okna dialogowe poprowadzą Cię przez wybór: konfiguracji klubu (`.json`), zaproszenia (`.lxf` / `.lef`), pliku zgłoszeń (`.csv`) oraz miejsca zapisu pliku wynikowego (`.lxf`).
+* Ostatnio użyte ścieżki zapisują się lokalnie w pliku `.last_paths.json` (ignorowanym przez Git), więc kolejne uruchomienia otwierają się od razu w poprzednich folderach.
+* Po zakończeniu okno konsoli pozostaje otwarte (`pause`), aby można było spokojnie przeczytać podsumowanie i komunikaty walidacji.
+
+### Sposób 2: Wiersz poleceń (CLI)
 
 Podstawowe polecenie (Windows PowerShell):
 

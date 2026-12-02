@@ -233,3 +233,4 @@ __marimo__/
 # Wyjątki wyłącznie dla zanonimizowanych przykładów w repozytorium
 !examples/*.csv
 !configs/*.example.json
+.last_paths.json
