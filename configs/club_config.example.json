@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "preset_name": "AMWiM / Zawody Open",
+  "club": {
+    "name": "Example Club Name",
+    "code": "ECN",
+    "region": "MAZ",
+    "nation": "POL",
+    "contact": {
+      "name": "Jan Kowalski",
+      "phone": "123456789",
+      "email": "example@example.com",
+      "street": "Warszawska 1",
+      "zip": "01-001",
+      "city": "Warszawa",
+      "internet": "https://www.example.com"
+    }
+  },
+  "settings": {
+    "age_matching": "auto",
+    "birthdate_policy": "real_year",
+    "strip_polish_chars": false,
+    "max_individual_entries": 2,
+    "ignore_duplicate_events": true
+  },
+  "relays": [
+    {
+      "enabled": true,
+      "stroke": "FREE",
+      "distance": 50,
+      "gender": "M",
+      "relaycount": 4,
+      "agegroup": null,
+      "times": ["00:01:35.00", "00:01:44.50"]
+    },
+    {
+      "enabled": true,
+      "stroke": "MEDLEY",
+      "distance": 50,
+      "gender": "M",
+      "relaycount": 4,
+      "agegroup": null,
+      "times": ["00:01:45.00"]
+    },
+    {
+      "enabled": true,
+      "stroke": "FREE",
+      "distance": 50,
+      "gender": "F",
+      "relaycount": 4,
+      "agegroup": null,
+      "times": ["00:01:55.00"]
+    },
+    {
+      "enabled": true,
+      "stroke": "MEDLEY",
+      "distance": 50,
+      "gender": "F",
+      "relaycount": 4,
+      "agegroup": null,
+      "times": ["00:02:00.00"]
+    },
+    {
+      "enabled": true,
+      "stroke": "FREE",
+      "distance": 50,
+      "gender": "X",
+      "relaycount": 4,
+      "agegroup": null,
+      "times": ["00:01:50.00"]
+    }
+  ]
+}

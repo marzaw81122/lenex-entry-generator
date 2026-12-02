@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "preset_name": "Zawody dwukategorialne (np. Pierwszoroczniaki + Open 20+)",
+  "club": {
+    "name": "Example University Club",
+    "code": "EUC",
+    "region": "MAZ",
+    "nation": "POL",
+    "contact": {
+      "name": "Jan Kowalski",
+      "phone": "123456789",
+      "email": "example@example.com",
+      "street": "Warszawska 1",
+      "zip": "00-001",
+      "city": "Warszawa",
+      "internet": "https://www.example.com"
+    }
+  },
+  "settings": {
+    "age_matching": "csv_column",
+    "birthdate_policy": "clamp_to_event",
+    "strip_polish_chars": false,
+    "ignore_duplicate_events": true,
+    "category_mapping": {
+      "column": "Czy to Twój pierwszy rok na studiach?",
+      "rules": {
+        "Tak": {
+          "agemin": null,
+          "agemax": 19,
+          "clamp_min_age": 18
+        },
+        "Nie": {
+          "agemin": 20,
+          "agemax": null,
+          "omit_if_too_young": true
+        }
+      }
+    }
+  },
+  "validation": {
+    "strict": false,
+    "min_male": null,
+    "max_male": null,
+    "min_female": null,
+    "max_female": null,
+    "min_entries_per_athlete": 1,
+    "max_entries_per_athlete": 2,
+    "max_athletes_with_multiple_entries": null
+  },
+  "relays": [
+    {
+      "enabled": true,
+      "stroke": "FREE",
+      "distance": 50,
+      "gender": "M",
+      "relaycount": 4,
+      "agemin": 20,
+      "agemax": null,
+      "times": ["00:01:46.36"]
+    },
+    {
+      "enabled": true,
+      "stroke": "FREE",
+      "distance": 50,
+      "gender": "F",
+      "relaycount": 4,
+      "agemin": 20,
+      "agemax": null,
+      "times": ["00:02:06.22"]
+    },
+    {
+      "enabled": true,
+      "stroke": "FREE",
+      "distance": 50,
+      "gender": "M",
+      "relaycount": 4,
+      "agemin": null,
+      "agemax": 19,
+      "times": ["00:01:50.00"]
+    },
+    {
+      "enabled": true,
+      "stroke": "FREE",
+      "distance": 50,
+      "gender": "F",
+      "relaycount": 4,
+      "agemin": null,
+      "agemax": 19,
+      "times": ["00:02:12.00"]
+    }
+  ]
+}

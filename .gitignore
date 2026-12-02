@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Prywatne pliki robocze i dane osobowe (RODO)
+*.csv
+*.lxf
+*.lef
+*.xml
+*config.json
+
+# Wyjątki wyłącznie dla zanonimizowanych przykładów w repozytorium
+!examples/*.csv
+!configs/*.example.json
