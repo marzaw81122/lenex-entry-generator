@@ -1,8 +1,8 @@
 # LENEX Entry Generator
 
-> **CLI tool to automate generating LENEX (`.lxf` / `.lef`) swimming meet entry files from CSV spreadsheets and JSON club presets.**
+> **Narzędzie automatyzujące generowanie plików zgłoszeniowych LENEX (`.lxf` / `.lef`) na zawody pływackie na podstawie pliku CSV z formularza oraz konfiguracji klubu w JSON.**
 >
-> Designed to replace repetitive manual data entry in legacy desktop editors while ensuring full compatibility with the LENEX XML standard, built-in team/entry limit validation, and secure local-only processing (`defusedxml` + Zip Bomb protection).
+> *English summary: CLI tool to automate generating LENEX (`.lxf` / `.lef`) swimming meet entry files from CSV spreadsheets and JSON club presets, with built-in roster/entry validation and local-only `defusedxml` processing.*
 
 ---
 
