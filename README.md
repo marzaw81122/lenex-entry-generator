@@ -86,7 +86,7 @@ Utwórz ankietę w **Microsoft Forms** lub **Google Forms** z następującymi py
 | `Czy to Twój pierwszy rok na studiach?` | Wybór (`Tak`/`Nie`) | *(tylko dla zawodów dwukategorialnych)* |
 
 ### Jak pobrać plik CSV?
-- **Microsoft Forms / Excel:** Otwórz wyniki w Excelu -> *Plik* -> *Zapisz jako* -> wybierz format **CSV UTF-8 (rozdzielany przecinkami) (*.csv)**. *(Nie wybieraj zwykłego „CSV”, bo psuje polskie znaki).*
+- **Microsoft Forms/Excel:** Otwórz wyniki w Excelu -> *Plik* -> *Eksportuj* -> *Pobierz jako **CSV UTF-8*** *(Nie wybieraj zwykłego „CSV”, bo psuje polskie znaki).*
 - **Google Forms / Google Sheets:** *Plik* -> *Pobierz* -> **Wartości rozdzielone przecinkami (.csv)**.
 
 Przykładowy plik gotowy do testów znajdziesz w `examples/sample_entries.csv`.
@@ -98,7 +98,7 @@ Przykładowy plik gotowy do testów znajdziesz w `examples/sample_entries.csv`.
 W katalogu `configs/` znajdują się 3 gotowe szablony (z fikcyjnymi danymi):
 
 1. `configs/club_config.example.json` — standardowe zawody Open / AMWiM.
-2. `configs/liga_akademicka.example.json` — zawody z predefiniowaną listą klubów (`update_existing`), bez dat urodzenia (`omit`) oraz z limitami kadrowymi 6–8 M/K i max 2 osoby z podwójnym startem na płeć.
+2. `configs/liga_akademicka.example.json` — zawody z predefiniowaną listą klubów (`update_existing`) oraz z limitami kadrowymi 6–8 M/K i max 2 osoby z podwójnym startem na płeć.
 3. `configs/custom_categories.example.json` — zawody z podziałem na dwie kategorie na podstawie kolumny z formularza (np. pierwszoroczniaki + Open 20+).
 
 Skopiuj wybrany szablon **poza folder repozytorium** (np. jako `moj_klub.json`) i wpisz swoje dane klubu, kontakt oraz czasy sztafet.
