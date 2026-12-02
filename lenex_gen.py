@@ -307,13 +307,13 @@ def index_events(root: ET.Element) -> tuple[list[dict], list[dict]]:
             continue
 
         event_id = event.get("eventid")
-        gender = (event.get("gender") or "").upper()
-        if gender == "MIX":
+        relaycount = int(swimstyle.get("relaycount", "1") or "1")
+        gender = (event.get("gender") or "").strip().upper()
+        if gender in {"MIX", "A"} or (not gender and relaycount > 1):
             gender = "X"
 
         distance = str(swimstyle.get("distance", ""))
         stroke = (swimstyle.get("stroke") or "FREE").upper()
-        relaycount = int(swimstyle.get("relaycount", "1") or "1")
 
         agegroups = []
         for ag in event.findall(".//AGEGROUP"):
@@ -340,7 +340,6 @@ def index_events(root: ET.Element) -> tuple[list[dict], list[dict]]:
             individual_events.append(record)
 
     return individual_events, relay_events
-
 
 def find_existing_club(clubs_node: ET.Element, club_cfg: dict) -> ET.Element | None:
     """Szuka istniejącego węzła CLUB w zaproszeniu po kodzie lub nazwie."""
