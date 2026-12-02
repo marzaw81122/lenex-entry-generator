@@ -24,6 +24,7 @@ except ImportError:
 MAX_XML_BYTES = 20 * 1024 * 1024  # 20 MB limit (ochrona przed Zip Bomb)
 ALLOWED_AGE_MATCHING = {"open", "auto", "csv_column"}
 ALLOWED_BIRTHDATE_POLICY = {"real_year", "omit", "clamp_to_event"}
+ALLOWED_CLUB_MODES = {"create", "update_existing", "update_or_create"}
 ALLOWED_STROKES = {"FREE", "BACK", "BREAST", "FLY", "MEDLEY"}
 ALLOWED_GENDERS = {"M", "F", "X"}
 
@@ -179,6 +180,13 @@ def load_and_validate_config(config_path: Path) -> dict:
             f"Dozwolone: {', '.join(sorted(ALLOWED_BIRTHDATE_POLICY))}"
         )
 
+    club_mode = settings.get("club_mode", "update_or_create")
+    if club_mode not in ALLOWED_CLUB_MODES:
+        raise ValueError(
+            f"Nieprawidłowe 'settings.club_mode': {club_mode}. "
+            f"Dozwolone: {', '.join(sorted(ALLOWED_CLUB_MODES))}"
+        )
+
     if age_matching == "csv_column":
         mapping = settings.get("category_mapping")
         if not isinstance(mapping, dict) or "column" not in mapping or "rules" not in mapping:
@@ -196,6 +204,17 @@ def load_and_validate_config(config_path: Path) -> dict:
         lo, hi = validation.get(lo_key), validation.get(hi_key)
         if lo is not None and hi is not None and lo > hi:
             raise ValueError(f"Błąd w sekcji validation: {lo_key} ({lo}) > {hi_key} ({hi}).")
+
+    for num_key in (
+        "max_athletes_with_multiple_entries",
+        "max_athletes_with_multiple_entries_male",
+        "max_athletes_with_multiple_entries_female",
+    ):
+        val = validation.get(num_key)
+        if val is not None and (not isinstance(val, int) or isinstance(val, bool) or val < 0):
+            raise ValueError(
+                f"Błąd w sekcji validation: '{num_key}' musi być liczbą całkowitą >= 0 lub null."
+            )
 
     for idx, relay in enumerate(config.get("relays", []), start=1):
         stroke = str(relay.get("stroke", "")).upper()
@@ -323,6 +342,76 @@ def index_events(root: ET.Element) -> tuple[list[dict], list[dict]]:
     return individual_events, relay_events
 
 
+def find_existing_club(clubs_node: ET.Element, club_cfg: dict) -> ET.Element | None:
+    """Szuka istniejącego węzła CLUB w zaproszeniu po kodzie lub nazwie."""
+    target_code = (club_cfg.get("code") or "").strip().lower()
+    target_name = (club_cfg.get("name") or "").strip().lower()
+
+    if target_code:
+        for existing in clubs_node.findall("CLUB"):
+            if (existing.get("code") or "").strip().lower() == target_code:
+                return existing
+
+    if target_name:
+        for existing in clubs_node.findall("CLUB"):
+            if (existing.get("name") or "").strip().lower() == target_name:
+                return existing
+
+    return None
+
+
+def resolve_club_node(
+    clubs_node: ET.Element,
+    club_cfg: dict,
+    club_mode: str,
+    fmt_text,
+) -> tuple[ET.Element, str]:
+    """Zwraca docelowy węzeł CLUB zgodnie z trybem create / update_existing / update_or_create."""
+    existing_club = find_existing_club(clubs_node, club_cfg)
+
+    if club_mode == "update_existing":
+        if existing_club is None:
+            available = [c.get("name", "(bez nazwy)") for c in clubs_node.findall("CLUB")]
+            available_str = ", ".join(available) if available else "brak klubów w zaproszeniu"
+            raise ValueError(
+                f"Tryb 'update_existing': nie znaleziono klubu '{club_cfg['name']}' w zaproszeniu. "
+                f"Dostępne nazwy: {available_str}"
+            )
+        club_node = existing_club
+        action_label = "zaktualizowano istniejący klub w zaproszeniu"
+    elif club_mode == "update_or_create" and existing_club is not None:
+        club_node = existing_club
+        action_label = "zaktualizowano istniejący klub w zaproszeniu"
+    else:
+        if existing_club is not None:
+            clubs_node.remove(existing_club)
+        club_node = ET.SubElement(clubs_node, "CLUB")
+        action_label = "utworzono nowy węzeł klubu"
+
+    club_node.set("name", fmt_text(club_cfg["name"]))
+    for key in ("code", "region", "nation"):
+        if club_cfg.get(key):
+            club_node.set(key, fmt_text(str(club_cfg[key])))
+
+    # Wyczyść stare sekcje wewnętrzne, aby nie dublować CONTACT / ATHLETES / RELAYS
+    for child_tag in ("CONTACT", "ATHLETES", "RELAYS"):
+        for old_child in list(club_node.findall(child_tag)):
+            club_node.remove(old_child)
+
+    contact_cfg = club_cfg.get("contact") or {}
+    contact_attrs = {}
+    for key in ("name", "phone", "email", "street", "zip", "city", "internet"):
+        if contact_cfg.get(key):
+            contact_attrs[key] = fmt_text(str(contact_cfg[key]))
+    region_val = contact_cfg.get("region") or club_cfg.get("region")
+    if region_val and contact_attrs.get("city"):
+        contact_attrs["state"] = fmt_text(str(region_val))
+    if contact_attrs:
+        ET.SubElement(club_node, "CONTACT", **contact_attrs)
+
+    return club_node, action_label
+
+
 def age_matches_group(age: int, agemin: int | None, agemax: int | None) -> bool:
     if agemin is not None and age < agemin:
         return False
@@ -446,7 +535,19 @@ def run_validation(stats: dict, validation_cfg: dict) -> list[str]:
             "max_athletes_with_multiple_entries",
             stats["multi_entry_athletes"],
             ">",
-            "Przekroczono limit osób startujących w więcej niż 1 konkurencji",
+            "Przekroczono łączny limit osób startujących w więcej niż 1 konkurencji",
+        ),
+        (
+            "max_athletes_with_multiple_entries_male",
+            stats["multi_entry_male"],
+            ">",
+            "Przekroczono limit mężczyzn startujących w więcej niż 1 konkurencji",
+        ),
+        (
+            "max_athletes_with_multiple_entries_female",
+            stats["multi_entry_female"],
+            ">",
+            "Przekroczono limit kobiet startujących w więcej niż 1 konkurencji",
         ),
     ]
 
@@ -480,7 +581,7 @@ def build_lenex(config: dict, invite_path: Path, csv_path: Path, output_path: Pa
     # Własny znacznik generatora (bez naruszania znaków towarowych innych programów)
     for existing_ctor in list(root.findall("CONSTRUCTOR")):
         root.remove(existing_ctor)
-    ctor = ET.Element("CONSTRUCTOR", name="LenexEntryGenerator", version="1.0.0")
+    ctor = ET.Element("CONSTRUCTOR", name="LenexEntryGenerator", version="1.1.0")
     root.insert(0, ctor)
 
     meet = root.find("MEETS/MEET")
@@ -495,30 +596,9 @@ def build_lenex(config: dict, invite_path: Path, csv_path: Path, output_path: Pa
     settings = config["settings"]
     strip_pl = bool(settings.get("strip_polish_chars", False))
     fmt_text = strip_polish_chars if strip_pl else (lambda x: x)
+    club_mode = settings.get("club_mode", "update_or_create")
 
-    # Zastąp istniejący klub o tym samym kodzie przy ponownym uruchomieniu
-    club_code = club_cfg.get("code")
-    if club_code:
-        for existing_club in list(clubs_node.findall("CLUB")):
-            if existing_club.get("code") == club_code:
-                clubs_node.remove(existing_club)
-
-    club_attrs = {"name": fmt_text(club_cfg["name"])}
-    for key in ("code", "region", "nation"):
-        if club_cfg.get(key):
-            club_attrs[key] = fmt_text(str(club_cfg[key]))
-    club_node = ET.SubElement(clubs_node, "CLUB", **club_attrs)
-
-    contact_cfg = club_cfg.get("contact") or {}
-    contact_attrs = {}
-    for key in ("name", "phone", "email", "street", "zip", "city", "internet"):
-        if contact_cfg.get(key):
-            contact_attrs[key] = fmt_text(str(contact_cfg[key]))
-    region_val = contact_cfg.get("region") or club_cfg.get("region")
-    if region_val and contact_attrs.get("city"):
-        contact_attrs["state"] = fmt_text(str(region_val))
-    if contact_attrs:
-        ET.SubElement(club_node, "CONTACT", **contact_attrs)
+    club_node, club_action = resolve_club_node(clubs_node, club_cfg, club_mode, fmt_text)
 
     athletes_node = ET.SubElement(club_node, "ATHLETES")
     relays_node = ET.SubElement(club_node, "RELAYS")
@@ -534,6 +614,8 @@ def build_lenex(config: dict, invite_path: Path, csv_path: Path, output_path: Pa
         "female": 0,
         "entries_per_athlete": [],
         "multi_entry_athletes": 0,
+        "multi_entry_male": 0,
+        "multi_entry_female": 0,
         "skipped_events": [],
     }
 
@@ -623,6 +705,10 @@ def build_lenex(config: dict, invite_path: Path, csv_path: Path, output_path: Pa
         stats["entries_per_athlete"].append((f"{firstname} {lastname}", entry_count))
         if entry_count > 1:
             stats["multi_entry_athletes"] += 1
+            if gender == "F":
+                stats["multi_entry_female"] += 1
+            else:
+                stats["multi_entry_male"] += 1
         athlete_id += 1
 
     # Generowanie sztafet z konfiguracji JSON
@@ -674,7 +760,12 @@ def build_lenex(config: dict, invite_path: Path, csv_path: Path, output_path: Pa
 
     # Raport i walidacja limitów
     print(f"Podsumowanie ({config.get('preset_name', club_cfg['name'])}):")
+    print(f"  Klub: {club_cfg['name']} ({club_action})")
     print(f"  Zawodnicy: {stats['male'] + stats['female']} (M: {stats['male']}, K: {stats['female']})")
+    print(
+        f"  Startujący 2+ razy: {stats['multi_entry_athletes']} "
+        f"(M: {stats['multi_entry_male']}, K: {stats['multi_entry_female']})"
+    )
     print(f"  Dodane sztafety: {relays_added}")
     if stats["skipped_events"]:
         print("  Pominięte konkurencje:")
@@ -719,6 +810,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("-o", "--output", type=Path, help="Ścieżka wyjściowego pliku .lxf (opcjonalna).")
     parser.add_argument("--age-matching", choices=sorted(ALLOWED_AGE_MATCHING), help="Nadpisz settings.age_matching.")
     parser.add_argument("--birthdate-policy", choices=sorted(ALLOWED_BIRTHDATE_POLICY), help="Nadpisz settings.birthdate_policy.")
+    parser.add_argument("--club-mode", choices=sorted(ALLOWED_CLUB_MODES), help="Nadpisz settings.club_mode.")
     parser.add_argument("--strip-polish", action="store_true", help="Wymuś usunięcie polskich znaków.")
     parser.add_argument("--strict", action="store_true", help="Zablokuj zapis przy błędach walidacji.")
     return parser.parse_args()
@@ -732,6 +824,8 @@ def main() -> None:
             config["settings"]["age_matching"] = args.age_matching
         if args.birthdate_policy:
             config["settings"]["birthdate_policy"] = args.birthdate_policy
+        if args.club_mode:
+            config["settings"]["club_mode"] = args.club_mode
         if args.strip_polish:
             config["settings"]["strip_polish_chars"] = True
         if args.strict:

@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.1",
+  "preset_name": "Liga Akademicka AZS (edycja istniejącego klubu)",
+  "club": {
+    "name": "AZS PW Warszawa",
+    "code": null,
+    "region": null,
+    "nation": "POL",
+    "contact": {
+      "name": "Imię Nazwisko Trenera",
+      "phone": "123456789",
+      "email": "trener@example.com",
+      "street": null,
+      "zip": null,
+      "city": null,
+      "internet": null
+    }
+  },
+  "settings": {
+    "club_mode": "update_existing",
+    "age_matching": "open",
+    "birthdate_policy": "real_year",
+    "strip_polish_chars": false,
+    "ignore_duplicate_events": true,
+    "category_mapping": null
+  },
+  "validation": {
+    "strict": false,
+    "min_male": 6,
+    "max_male": 8,
+    "min_female": 6,
+    "max_female": 8,
+    "min_entries_per_athlete": 1,
+    "max_entries_per_athlete": 2,
+    "max_athletes_with_multiple_entries": null,
+    "max_athletes_with_multiple_entries_male": 2,
+    "max_athletes_with_multiple_entries_female": 2
+  },
+  "relays": [
+    {
+      "enabled": true,
+      "stroke": "MEDLEY",
+      "distance": 50,
+      "gender": "M",
+      "relaycount": 4,
+      "agemin": null,
+      "agemax": null,
+      "times": ["00:01:54.73"]
+    },
+    {
+      "enabled": true,
+      "stroke": "MEDLEY",
+      "distance": 50,
+      "gender": "F",
+      "relaycount": 4,
+      "agemin": null,
+      "agemax": null,
+      "times": ["00:02:45.82"]
+    },
+    {
+      "enabled": true,
+      "stroke": "FREE",
+      "distance": 50,
+      "gender": "M",
+      "relaycount": 4,
+      "agemin": null,
+      "agemax": null,
+      "times": ["00:01:46.36"]
+    },
+    {
+      "enabled": true,
+      "stroke": "FREE",
+      "distance": 50,
+      "gender": "F",
+      "relaycount": 4,
+      "agemin": null,
+      "agemax": null,
+      "times": ["00:02:06.22"]
+    }
+  ]
+}
