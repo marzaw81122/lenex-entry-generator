@@ -1,13 +1,13 @@
-Imię,Nazwisko,Płeć,Rok urodzenia,Czy to Twój pierwszy rok na studiach?,Konkurencja 1,Czas przewidywany w konkurencji 1,Konkurencja 2,Czas przewidywany w konkurencji 2
-Jan,Kowalski,Mężczyzna,2004,Nie,50m dowolnym,24.80,100m dowolnym,0:54.50
-Piotr,Nowak,Mężczyzna,2007,Tak,50m klasycznym,31,5,100m klasycznym,1:09.20
-Tomasz,Wiśniewski,Mężczyzna,2003,Nie,50m grzbietowym,28.10,,
-Michał,Wójcik,Mężczyzna,2008,Tak,50m motylkowym,26.90,,
-Krzysztof,Kamiński,Mężczyzna,2005,Nie,100m grzbietowym,1:02.00,,
-Jakub,Lewandowski,Mężczyzna,2006,Nie,100m motylkowym,NT,,
-Anna,Zielińska,Kobieta,2005,Nie,50m dowolnym,27.90,100m dowolnym,1:01.30
-Katarzyna,Szymańska,Kobieta,2007,Tak,50m klasycznym,35.40,100m klasycznym,1:18.00
-Magdalena,Woźniak,Kobieta,2004,Nie,50m grzbietowym,31.20,,
-Zuzanna,Dąbrowska,Kobieta,2008,Tak,50m motylkowym,30.50,,
-Aleksandra,Kozłowska,Kobieta,2003,Nie,100m grzbietowym,1:08.50,,
-Natalia,Jankowska,Kobieta,2006,Nie,100m motylkowym,NT,,
+Czy to Twój pierwszy rok na studiach?;Imię;Nazwisko;Płeć;Rok urodzenia;Konkurencja 1;Czas przewidywany w konkurencji 1;Konkurencja 2;Czas przewidywany w konkurencji 2
+Tak;Jan;Kowalski;Mężczyzna;2007;100m dowolny;56.10;50m motylkowy;28.40
+Nie;Piotr;Nowak;Mężczyzna;2004;50m klasyczny;31,5;100m zmienny;1:05.20
+Nie;Krzysztof;Kamiński;Mężczyzna;2005;50m grzbietowy;28.90;;
+Tak;Michał;Zieliński;Mężczyzna;2008;50m motylkowy;NT;;
+Nie;Jakub;Lewandowski;Mężczyzna;2006;100m dowolny;58.30;;
+Nie;Tomasz;Wójcik;Mężczyzna;2003;100m zmienny;ok. 1:07.5;;
+Tak;Anna;Nowak;Kobieta;2007;100m dowolny;1:02.40;50m grzbietowy;32.10
+Nie;Katarzyna;Szymańska;Kobieta;2004;50m klasyczny;35,8;100m zmienny;1:14.50
+Tak;Aleksandra;Kozłowska;Kobieta;2008;50m grzbietowy;32.50;;
+Nie;Natalia;Jankowska;Kobieta;2005;50m motylkowy;31.10;;
+Nie;Magdalena;Dąbrowska;Kobieta;2006;100m dowolny;NT;;
+Tak;Zofia;Grabowska;Kobieta;2009;100m zmienny;1:16.00;;

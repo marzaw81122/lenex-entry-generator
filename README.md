@@ -91,6 +91,34 @@ Utwórz ankietę w **Microsoft Forms** lub **Google Forms** z następującymi py
 
 Przykładowy plik gotowy do testów znajdziesz w `examples/sample_entries.csv`.
 
+### Format pliku CSV (Microsoft Forms, Google Forms i własne arkusze)
+
+Skrypt automatycznie wykrywa kodowanie (`UTF-8` oraz `Windows-1250`), separator kolumn (`,` lub `;`) oraz dopasowuje nagłówki niezależnie od ich kolejności.
+
+* **Nadmiarowe kolumny są bezpiecznie ignorowane:** Twój formularz może zawierać dowolne dodatkowe pytania (np. `Id`, `Start time`, `Email`, czasy do sztafet, zgody RODO czy pytania o integrację) — generator pobiera wyłącznie kolumny wymagane do zgłoszenia.
+* **Wymagane i rozpoznawane nagłówki:**
+  * `Imię`, `Nazwisko`
+  * `Płeć` (np. `Mężczyzna` / `Kobieta` lub `M` / `K`)
+  * `Rok urodzenia` (opcjonalnie przy trybie `birthdate_policy: "omit"`)
+  * `Konkurencja 1`, `Konkurencja 2` (skrypt wykrywa też kolejne numery: `Konkurencja 3`, itd.)
+  * `Czas przewidywany w konkurencji 1` lub skrócone `Czas 1` (analogicznie dla `2`, `3`...)
+  * Opcjonalnie kolumna zdefiniowana w `settings.category_mapping.column` (np. `Czy to Twój pierwszy rok na studiach?`).
+* **Przecinki i cudzysłowy przy eksporcie:**
+  * **Google Sheets / Google Forms** przy eksporcie do `.csv` używa przecinka (`,`) jako separatora i sam automatycznie otacza cudzysłowem wartości zawierające przecinek (np. `"1:11,5"`, `"35,49"`), więc taki plik działa od razu bez poprawek.
+  * **Microsoft Excel** przy zapisie jako **CSV UTF-8** używa średnika (`;`), dzięki czemu przecinki w ułamkach sekund również są bezpieczne.
+  * Uważaj jedynie przy ręcznej edycji pliku CSV w Notatniku: jeśli separatorem pliku jest przecinek, każda wartość z przecinkiem w środku musi być ujęta w cudzysłów (`"31,5"`).
+
+**Przykład 1: Eksport z Microsoft Forms (separator `;`, dodatkowe kolumny formularza)**
+```csv
+Id;Start time;Email;Imię;Nazwisko;Płeć;Rok urodzenia;Konkurencja 1;Czas przewidywany w konkurencji 1;Konkurencja 2;Czas przewidywany w konkurencji 2;Czas na 50m dowolnym, do sztafety:;Integracja po zawodach?
+1;2026-11-10 12:00;jan@example.com;Jan;Kowalski;Mężczyzna;2006;100m dowolny;56,10;50m motylkowy;28.40;25.10;Tak
+```
+**Przykład 2: Arkusz przygotowany ręcznie przez trenera (Google Sheets, separator `,`, skrócone nagłówki)**
+
+```csv
+Nazwisko,Imię,Płeć,Konkurencja 1,Czas 1,Konkurencja 2,Czas 2,Rok urodzenia
+Kowalska,Aleksandra,K,100m dowolny,"1:11,5",50m motylkowy,"35,49",2005
+```
 ---
 
 ## Krok 2: Konfiguracja klubu (plik JSON)
